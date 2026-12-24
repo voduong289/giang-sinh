@@ -3087,8 +3087,25 @@ function soundFrame(t){
   if(prevKind==='ny'&&modeNow.kind==='nyday')sfx('midnight');
   prevKind=modeNow.kind;
 }
+// iPhone/iPad: chế độ im lặng tắt tiếng Web Audio, trừ khi trang được coi là đang phát nhạc.
+// Khai báo kiểu "playback", kèm một đoạn âm thanh câm chạy lặp cho các bản iOS cũ.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let hush=null;
+function iosAudio(on){
+  try{if(navigator.audioSession)navigator.audioSession.type=on?'playback':'auto'}catch(e){}
+  if(!IOS)return;
+  if(!on){if(hush)hush.pause();return}
+  if(!hush){
+    const n=8000,b=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+    b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);
+    for(let i=0;i<n;i++)b.setUint8(44+i,128); // 1 giây im lặng
+    hush=new Audio(URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'})));hush.loop=true;hush.setAttribute('playsinline','');
+  }
+  if(hush.paused){const pr=hush.play();if(pr)pr.catch(()=>{})} // chưa chạm thì bị chặn, lần chạm sau thử lại
+}
 function setSound(on){
-  soundOn=on;
+  soundOn=on;iosAudio(on);
   try{localStorage.setItem('snd',on?'1':'0')}catch(e){}
   if(on){
     audioInit();AC.resume();nextNoteT=AC.currentTime+.3;
@@ -3107,7 +3124,9 @@ let sndPref=true;try{sndPref=localStorage.getItem('snd')!=='0'}catch(e){}
 let justUnlocked=false;
 if(sndPref){try{setSound(true);AC.resume().then(()=>setSound(true)).catch(()=>{})}catch(e){}}
 function unlockAudio(){
-  if(!soundOn||!AC||AC.state==='running')return;
+  if(!soundOn||!AC)return;
+  if(IOS&&(!hush||hush.paused))iosAudio(true);
+  if(AC.state==='running')return;
   justUnlocked=true;setTimeout(()=>justUnlocked=false,600);
   AC.resume().then(()=>{
     nextNoteT=AC.currentTime+.2;
@@ -3115,10 +3134,10 @@ function unlockAudio(){
     setSound(true);
   }).catch(()=>{});
 }
-for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,unlockAudio,{capture:true,passive:true});
+for(const ev of['pointerdown','keydown','touchend','click'])addEventListener(ev,unlockAudio,{capture:true,passive:true});
 sndBtn.addEventListener('click',e=>{e.stopPropagation();if(justUnlocked)return;setSound(!soundOn)});
 $('pSnd').addEventListener('click',e=>{e.stopPropagation();if(justUnlocked)return;setSound(!soundOn)});
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();if(hush)hush.pause()}else if(soundOn){AC.resume();iosAudio(true)}});
 updatePlayer();
 
 cv.addEventListener('pointerdown',e=>{
