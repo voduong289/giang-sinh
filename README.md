@@ -1,7 +1,3 @@
-# Chúc Mừng Năm Mới từ Đà Nẵng
+# Trang da chuyen
 
-Đà Nẵng đêm Giao Thừa ghép từ ký tự phát sáng: Cầu Rồng phun lửa, sông Hàn soi bóng pháo hoa, phố xe chạy và những ngọn đèn hoa đăng mang lời chúc.
-
-- `index.html`: bản năm mới (trang chính). Thêm `?ten=Lan` vào cuối link để lời chúc và thư ghi tên người nhận.
-
-Bấm vào bầu trời để bắn pháo hoa, bấm đầu rồng để phun lửa, bấm đèn hoa đăng để mở thư, phím R để dựng lại.
+Trang moi: https://voduong289.github.io/nam-moi/
