@@ -1,5 +1,8 @@
-# Giáng Sinh An Lành
+# Chúc Mừng Năm Mới từ Đà Nẵng
 
-Cây thông Noel và hoa hồng dựng lên từ chữ số trên nền tuyết, dưới trăng và mây, với pháo hoa tia sao và ông già Noel bay qua.
+Đà Nẵng đêm Giao Thừa ghép từ ký tự phát sáng: Cầu Rồng phun lửa, sông Hàn soi bóng pháo hoa, phố xe chạy và những ngọn đèn hoa đăng mang lời chúc.
 
-Mở `index.html` trong trình duyệt để xem. Bấm vào bầu trời để bắn pháo hoa, phím R để dựng lại.
+- `index.html`: bản năm mới (trang chính). Thêm `?ten=Lan` vào cuối link để lời chúc và thư ghi tên người nhận.
+- `giang-sinh.html`: bản Giáng Sinh trước đây.
+
+Bấm vào bầu trời để bắn pháo hoa, bấm đầu rồng để phun lửa, bấm đèn hoa đăng để mở thư, phím R để dựng lại.
